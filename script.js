@@ -70,10 +70,25 @@ document.querySelectorAll('[data-slide]').forEach((slide) => {
 });
 
 // =========================================================
-// 2. NAVEGAÇÃO DO DASHBOARD
+// 2. NAVEGAÇÃO DO DASHBOARD E BOLINHA MOBILE
 // =========================================================
 const navItems = document.querySelectorAll('[data-target]');
 const pages = document.querySelectorAll('.dashboard-page');
+const navIndicator = document.querySelector('.nav-indicator');
+const sidebarNav = document.querySelector('.sidebar-nav');
+
+function atualizarIndicadorNav() {
+  if (window.innerWidth <= 768 && navIndicator && sidebarNav) {
+    const activeItem = sidebarNav.querySelector('.nav-item.active');
+    if (activeItem) {
+      const itemRect = activeItem.getBoundingClientRect();
+      const navRect = sidebarNav.getBoundingClientRect();
+      // Calcula o centro do botão ativo e subtrai metade da largura da bolinha (22px)
+      const leftPos = itemRect.left - navRect.left + (itemRect.width / 2) - 22; 
+      navIndicator.style.transform = `translateY(-50%) translateX(${leftPos}px)`;
+    }
+  }
+}
 
 navItems.forEach(item => {
   item.addEventListener('click', (e) => {
@@ -84,8 +99,12 @@ navItems.forEach(item => {
     const targetPage = document.getElementById(item.getAttribute('data-target'));
     if (targetPage) targetPage.classList.add('active');
     rolarAoTopo(false);
+    atualizarIndicadorNav(); // Move a bolinha ao clicar
   });
 });
+
+window.addEventListener('resize', atualizarIndicadorNav);
+setTimeout(atualizarIndicadorNav, 100); // Ajusta na primeira carga
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
@@ -348,7 +367,7 @@ function renderizarPergunta() {
       btn.addEventListener('click', () => {
         if (container.classList.contains('travado')) return;
         container.classList.add('travado'); btn.classList.add('selecionada');
-        pontuacaoTotal += o.pontos; respostasUsuario[p.id] = o.letra;
+        pontuacaoTotal += o.pontos; respostasUsuario[p.id] = o.letra; // Agora salva apenas a LETRA (A, B, C ou D)
         if (perguntaAtual + 1 === total) barra.style.width = '100%';
         setTimeout(() => {
           perguntaAtual++;
