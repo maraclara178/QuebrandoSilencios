@@ -1,23 +1,31 @@
 // =========================================================
-// CONFIGURAÇÃO DO BANCO DE DADOS (SUPABASE)
+// 0. CONEXÃO COM O SUPABASE
 // =========================================================
 const SUPABASE_URL = 'https://lbitnzlqswandimarczg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sYqi0iyrLVRQ91WHoJ3H7Q_8G086stf';
 
 let supabaseClient = null;
 if (window.supabase) {
-  const { createClient } = window.supabase;
-  supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log("✅ Cliente Supabase inicializado.");
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('✅ Cliente Supabase inicializado.');
+  } catch (err) {
+    console.error('❌ Erro ao inicializar o Supabase:', err);
+  }
 } else {
-  console.error("❌ Biblioteca do Supabase não encontrada. Verifique o <script> no HTML.");
+  console.error('❌ Biblioteca do Supabase não encontrada. Verifique o <script> no HTML.');
+}
+
+const mainContainer = document.querySelector('.main-content');
+
+function rolarAoTopo(suave) {
+  if (mainContainer) mainContainer.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+  window.scrollTo({ top: 0 });
 }
 
 // =========================================================
 // 1. SLIDES (CARROSSEL)
 // =========================================================
-// ... (Mantenha o código do Carrossel da Home igual) ...
-
 document.querySelectorAll('[data-slide]').forEach((slide) => {
   const itens = slide.querySelectorAll('.slide-item');
   const indicadoresContainer = slide.querySelector('.slide-indicadores');
@@ -30,6 +38,7 @@ document.querySelectorAll('[data-slide]').forEach((slide) => {
     itens.forEach((_, index) => {
       const ponto = document.createElement('button');
       ponto.className = 'slide-ponto' + (index === 0 ? ' ativo' : '');
+      ponto.setAttribute('aria-label', `Imagem ${index + 1}`);
       ponto.addEventListener('click', () => { mostrar(index); reiniciar(); });
       indicadoresContainer.appendChild(ponto);
     });
@@ -40,8 +49,7 @@ document.querySelectorAll('[data-slide]').forEach((slide) => {
     if (i >= itens.length) i = 0;
     itens.forEach((item, idx) => item.classList.toggle('ativo', idx === i));
     if (indicadoresContainer) {
-      const pontos = indicadoresContainer.querySelectorAll('.slide-ponto');
-      pontos.forEach((ponto, idx) => ponto.classList.toggle('ativo', idx === i));
+      indicadoresContainer.querySelectorAll('.slide-ponto').forEach((ponto, idx) => ponto.classList.toggle('ativo', idx === i));
     }
     atual = i;
   }
@@ -52,11 +60,11 @@ document.querySelectorAll('[data-slide]').forEach((slide) => {
   }
   reiniciar();
 
-  slide.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; clearInterval(intervalo); }, { passive: true });
+  slide.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; endX = startX; clearInterval(intervalo); }, { passive: true });
   slide.addEventListener('touchmove', (e) => { endX = e.touches[0].clientX; }, { passive: true });
   slide.addEventListener('touchend', () => {
-    if (startX - endX > 50) { proxima(); } 
-    else if (endX - startX > 50) { mostrar(atual - 1); }
+    if (startX - endX > 50) proxima();
+    else if (endX - startX > 50) mostrar(atual - 1);
     startX = 0; endX = 0; reiniciar();
   });
 });
@@ -66,19 +74,16 @@ document.querySelectorAll('[data-slide]').forEach((slide) => {
 // =========================================================
 const navItems = document.querySelectorAll('[data-target]');
 const pages = document.querySelectorAll('.dashboard-page');
-const mainContainer = document.querySelector('.main-content');
 
 navItems.forEach(item => {
   item.addEventListener('click', (e) => {
     e.preventDefault();
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(nav => nav.classList.remove('active'));
-    if(item.classList.contains('nav-item') && !item.classList.contains('sidebar-logo')) item.classList.add('active');
+    if (!item.classList.contains('sidebar-logo')) item.classList.add('active');
     pages.forEach(page => page.classList.remove('active'));
-    const targetId = item.getAttribute('data-target');
-    const targetPage = document.getElementById(targetId);
+    const targetPage = document.getElementById(item.getAttribute('data-target'));
     if (targetPage) targetPage.classList.add('active');
-    if(mainContainer) mainContainer.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
+    rolarAoTopo(false);
   });
 });
 
@@ -87,129 +92,162 @@ document.addEventListener('keydown', e => {
 });
 
 // =========================================================
-// 3. DADOS E GRÁFICOS
+// 3. GRÁFICOS E DADOS (HOME)
 // =========================================================
-// ... (Mantenha o código do Chart.js igual) ...
 const graficosConfig = {
-  '7,1%': { titulo: 'Taxa de Analfabetismo', fonte: 'IBGE - PNAD Contínua', link: 'https://www.ibge.gov.br/estatisticas/sociais/educacao/17270-pnad-continua.html', tipo: 'bar', labels: ['Brancos', 'Pretos/Pardos'], data: [3.2, 7.1], max: 10 },
-  '14,1 p.p.': { titulo: 'Aprendizado Adequado (Português)', fonte: 'Saeb/Inep', link: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb', tipo: 'bar', labels: ['Brancos', 'Pretos/Pardos'], data: [45.6, 31.5], max: 50 },
-  '9,2 anos': { titulo: 'Média de Anos de Estudo', fonte: 'IBGE - PNAD Contínua', link: 'https://www.ibge.gov.br/estatisticas/sociais/educacao/17270-pnad-continua.html', tipo: 'bar', labels: ['Brancos', 'Pretos/Pardos'], data: [10.8, 9.2], max: 12 },
-  '55%': { titulo: 'Perfil Racial dos Docentes', fonte: 'Censo Escolar/Inep', link: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-escolar', tipo: 'doughnut', labels: ['Brancos', 'Pretos/Pardos'], data: [55, 45] }
+  '7,1%':      { titulo: 'Taxa de Analfabetismo',            unidade: '%',     fonte: 'IBGE - PNAD Contínua', link: 'https://www.ibge.gov.br/estatisticas/sociais/educacao/17270-pnad-continua.html', tipo: 'bar',      labels: ['Brancos', 'Pretos/Pardos'], data: [3.2, 7.1],   max: 10 },
+  '14,1 p.p.': { titulo: 'Aprendizado Adequado (Português)', unidade: '%',     fonte: 'Saeb/Inep',            link: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb', tipo: 'bar',      labels: ['Brancos', 'Pretos/Pardos'], data: [45.6, 31.5], max: 50 },
+  '9,2 anos':  { titulo: 'Média de Anos de Estudo',          unidade: ' anos', fonte: 'IBGE - PNAD Contínua', link: 'https://www.ibge.gov.br/estatisticas/sociais/educacao/17270-pnad-continua.html', tipo: 'bar',      labels: ['Brancos', 'Pretos/Pardos'], data: [10.8, 9.2],  max: 12 },
+  '55%':       { titulo: 'Perfil Racial dos Docentes',       unidade: '%',     fonte: 'Censo Escolar/Inep',   link: 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-escolar', tipo: 'doughnut', labels: ['Brancos', 'Pretos/Pardos'], data: [55, 45] }
 };
 
-if (typeof Chart !== 'undefined') {
-  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  Chart.defaults.color = '#aa9f8c';
-  Chart.defaults.font.family = 'Inter, sans-serif';
-  Chart.defaults.plugins.tooltip.backgroundColor = '#c8932b';
-  Chart.defaults.plugins.tooltip.titleColor = '#14110e';
-  Chart.defaults.plugins.tooltip.bodyColor = '#14110e';
-  Chart.defaults.plugins.tooltip.titleFont = { weight: 'bold' };
-  Chart.defaults.animation = reduz ? false : { duration: 1000, easing: 'easeOutQuart' };
-}
+const normalizarChave = s => String(s).replace(/\s+/g, '').replace(/\./g, ',').toLowerCase();
+const graficosPorChave = Object.fromEntries(Object.entries(graficosConfig).map(([k, v]) => [normalizarChave(k), v]));
+const buscarConfigGrafico = numero => graficosPorChave[normalizarChave(numero)] || null;
 
+const PALETA = { creme: '#f2e9d8', ocre: '#c8932b', muted: '#aa9f8c' };
 let currentChart = null;
 
+function configurarChartPadrao() {
+  if (typeof Chart === 'undefined') return;
+  Chart.defaults.color = PALETA.muted;
+  Chart.defaults.font.family = 'Inter, sans-serif';
+  Chart.defaults.plugins.tooltip.backgroundColor = PALETA.ocre;
+  Chart.defaults.plugins.tooltip.titleColor = '#14110e';
+  Chart.defaults.plugins.tooltip.bodyColor = '#14110e';
+}
+
+const formatarNumero = v => Number(v).toLocaleString('pt-BR');
+
 function renderizarGraficoNoModal(config) {
-  const ctx = document.getElementById('canvas-modal');
-  if (currentChart) currentChart.destroy();
-  const gradientCreme = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
-  gradientCreme.addColorStop(0, '#f2e9d8'); gradientCreme.addColorStop(1, '#aa9f8c');
-  const gradientOcre = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
-  gradientOcre.addColorStop(0, '#c8932b'); gradientOcre.addColorStop(1, '#7a541f');
-  const opcoesBase = {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false }, ticks: { color: '#f2e9d8', font: { size: 14 } } },
-      y: { grid: { color: 'rgba(242, 233, 216, 0.05)' }, beginAtZero: true, max: config.max || undefined, ticks: { color: '#aa9f8c' } }
-    }
-  };
+  const canvas = document.getElementById('canvas-modal');
+  const erro = document.getElementById('grafico-erro');
+  if (currentChart) { currentChart.destroy(); currentChart = null; }
+
+  if (typeof Chart === 'undefined') { canvas.hidden = true; erro.hidden = false; return; }
+  canvas.hidden = false; erro.hidden = true;
+  configurarChartPadrao();
+
+  const un = config.unidade || '';
+  const valorDe = c => (typeof c.parsed === 'object' ? c.parsed.y : c.parsed);
+  const tooltip = { callbacks: { label: c => ` ${c.label}: ${formatarNumero(valorDe(c))}${un}` } };
+
   if (config.tipo === 'bar') {
-    currentChart = new Chart(ctx, { type: 'bar', data: { labels: config.labels, datasets: [{ data: config.data, backgroundColor: [gradientCreme, gradientOcre], borderRadius: 6, maxBarThickness: 80 }] }, options: opcoesBase });
-  } else if (config.tipo === 'doughnut') {
-    currentChart = new Chart(ctx, { type: 'doughnut', data: { labels: config.labels, datasets: [{ data: config.data, backgroundColor: [gradientCreme, gradientOcre], borderWidth: 0, hoverOffset: 10 }] }, options: { ...opcoesBase, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: '#f2e9d8', padding: 20, usePointStyle: true } } } } });
+    currentChart = new Chart(canvas, {
+      type: 'bar',
+      data: { labels: config.labels, datasets: [{ data: config.data, backgroundColor: [PALETA.creme, PALETA.ocre], borderRadius: 6, maxBarThickness: 90 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 28 } },
+        plugins: { legend: { display: false }, tooltip },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: PALETA.creme, font: { size: 14 } } },
+          y: { beginAtZero: true, max: config.max, grid: { color: 'rgba(242,233,216,.07)' }, ticks: { color: PALETA.muted, callback: v => v + un } }
+        }
+      }
+    });
+  } else {
+    currentChart = new Chart(canvas, {
+      type: 'doughnut',
+      data: { labels: config.labels, datasets: [{ data: config.data, backgroundColor: [PALETA.creme, PALETA.ocre], borderColor: '#1c1814', borderWidth: 3, hoverOffset: 10 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { tooltip, legend: { position: 'bottom', labels: { color: PALETA.creme, padding: 20 } } } }
+    });
   }
 }
 
-const lista = document.getElementById('lista-dados');
-if (lista) {
-  fetch('data/dados.json')
-    .then(r => r.json())
-    .then(json => {
-      lista.innerHTML = '';
-      json.dados.forEach(item => {
-        const cartao = document.createElement('article');
-        cartao.className = 'cartao-dado';
-        cartao.addEventListener('click', () => {
-          const config = graficosConfig[item.numero];
-          if (config) {
-            document.getElementById('titulo-grafico').innerText = config.titulo;
-            document.getElementById('fonte-grafico').innerText = `Fonte: ${config.fonte}`;
-            renderizarGraficoNoModal(config);
-            document.getElementById('modal-grafico').classList.add('active');
-          }
-        });
-        const config = graficosConfig[item.numero];
-        const linkFonte = config ? config.link : '#';
-        const textoFonte = config ? config.fonte : item.fonte;
-        cartao.innerHTML = `<p class="dado-numero">${item.numero}</p><p class="dado-descricao">${item.descricao}</p><p class="dado-fonte"><a href="${linkFonte}" target="_blank" onclick="event.stopPropagation()">${textoFonte}</a><span>${item.ano}</span></p>`;
-        lista.appendChild(cartao);
-      });
-    })
-    .catch(e => { lista.innerHTML = '<p class="dados-aviso">Erro ao carregar os dados.</p>'; });
+function abrirGrafico(config) {
+  document.getElementById('titulo-grafico').textContent = config.titulo;
+  const fonte = document.getElementById('fonte-grafico');
+  fonte.innerHTML = `Fonte: <a href="${config.link}" target="_blank" rel="noopener">${config.fonte}</a>`;
+  renderizarGraficoNoModal(config);
+  document.getElementById('modal-grafico').classList.add('active');
 }
 
-const modalGrafico = document.getElementById('modal-grafico');
-document.getElementById('fechar-modal').addEventListener('click', () => modalGrafico.classList.remove('active'));
-modalGrafico.addEventListener('click', (e) => { if (e.target === modalGrafico) modalGrafico.classList.remove('active'); });
+const dadosEstatisticasFallback = [
+  { numero: '7,1%',      descricao: 'das pessoas pretas ou pardas são analfabetas, contra 3,2% das brancas.',                                       fonte: 'IBGE - PNAD Contínua', ano: '2023' },
+  { numero: '14,1 p.p.', descricao: 'é a diferença percentual no aprendizado adequado em Língua Portuguesa entre estudantes brancos e pretos/pardos.', fonte: 'Saeb/Inep',            ano: '2023' },
+  { numero: '9,2 anos',  descricao: 'é a média de anos de estudo da população preta ou parda, contra 10,8 anos da população branca.',                  fonte: 'IBGE - PNAD Contínua', ano: '2023' },
+  { numero: '55%',       descricao: 'dos docentes da educação básica se declaram brancos, enquanto 45% se declaram pretos ou pardos.',                 fonte: 'Censo Escolar/Inep',   ano: '2023' }
+];
+
+const listaDados = document.getElementById('lista-dados');
+if (listaDados) {
+  function renderizarCartoesDados(dados) {
+    listaDados.innerHTML = '';
+    dados.forEach(item => {
+      const cartao = document.createElement('article');
+      cartao.className = 'cartao-dado';
+      const config = buscarConfigGrafico(item.numero);
+      cartao.innerHTML = `
+        <p class="dado-numero">${item.numero}</p>
+        <p class="dado-descricao">${item.descricao}</p>
+        <p class="dado-fonte">
+          <a href="${config ? config.link : '#'}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${config ? config.fonte : item.fonte}</a>
+          <span>${item.ano}</span>
+        </p>`;
+      if (config) cartao.addEventListener('click', () => abrirGrafico(config));
+      else cartao.classList.add('sem-grafico');
+      listaDados.appendChild(cartao);
+    });
+  }
+
+  fetch('data/dados.json')
+    .then(r => { if (!r.ok) throw new Error('JSON não encontrado'); return r.json(); })
+    .then(json => {
+      if (json && Array.isArray(json.dados) && json.dados.length) renderizarCartoesDados(json.dados);
+      else throw new Error('JSON vazio');
+    })
+    .catch(() => renderizarCartoesDados(dadosEstatisticasFallback));
+}
+
+if (document.getElementById('fechar-modal')) {
+  document.getElementById('fechar-modal').addEventListener('click', () => document.getElementById('modal-grafico').classList.remove('active'));
+}
 
 // =========================================================
-// 4. LÓGICA DA ESTANTE DE LIVROS
+// 4. LIVROS
 // =========================================================
 const livrosData = [
-  { titulo: "A Cor de Coraline", autora: "Alexandre Rampazo", editora: "Rocco Pequenos Leitores", ano: "2017", capa: "assets/capas/cor-de-coraline.jpg", resenhaTexto: "Coraline ouve do amigo Pedrinho o pedido “me empresta o lápis cor de pele?” e fica intrigada: qual é, afinal, a cor da pele? Ao revisitar sua caixa de lápis, ela descobre que cada tom é bonito e que é a diversidade que dá beleza ao mundo. Vencedor do Selo Seleção Cátedra 10 Unesco e finalista do Prêmio Jabuti 2018, o livro de Alexandre Rampazo propõe uma conversa sensível sobre identidade, diversidade e pertencimento desde a primeira infância. A obra convida a criança a refletir sobre a representatividade e a pluralidade de tons que formam a pele humana.", linkAmazon: "https://www.amazon.com.br/cor-Coraline-Alexandre-Rampazo/dp/6589642028/" },
-  { titulo: "O Pequeno Príncipe Preto", autora: "Rodrigo França", editora: "Nova Fronteira", ano: "2020", capa: "assets/capas/pequeno-principe-preto.jpg", resenhaTexto: "Em um minúsculo planeta, o Pequeno Príncipe Preto vive ao lado de sua única companheira, uma árvore Baobá. Quando as ventanias chegam, ele viaja por outros planetas espalhando amor e empatia. Adaptação de uma peça infantil de Rodrigo França, o livro celebra a importância de valorizar quem somos e de onde viemos, mostrando a força dos laços de afeto e da coletividade. O livro traz uma narrativa ancestral africana e resgata a autoestima e o orgulho da identidade negra na infância.", linkAmazon: "https://www.amazon.com.br/pequeno-pr%C3%ADncipe-preto-Rodrigo-Fran%C3%A7a-ebook/dp/B084CX1YYD/" },
-  { titulo: "Da Minha Janela", autora: "Otávio Júnior", editora: "Companhia das Letrinhas", ano: "2019", capa: "assets/capas/da-minha-janela.jpg", resenhaTexto: "Sentado à janela de uma casa em uma favela do Rio de Janeiro, o narrador observa o mundo: pessoas, cores, gestos, bichos. Cada cena vira uma pequena descoberta sobre a vida que acontece ao redor. Com texto sensível de Otávio Júnior e ilustrações vibrantes de Vanina Starkoff, o livro convida o leitor a olhar com atenção para as vidas que muitas vezes passam despercebidas. Vencedor do Prêmio Jabuti 2020 na categoria Infantil, a obra apresenta a periferia de forma poética, fugindo de estereótipos e valorizando o cotidiano e a cultura das comunidades.", linkAmazon: "https://www.amazon.com.br/dp/8574068748" },
-  { titulo: "Amor de Cabelo", autora: "Matthew A. Cherry", editora: "Galerinha Record", ano: "2020", capa: "assets/capas/amor-de-cabelo.jpg", resenhaTexto: "A obra Amor de Cabelo, de Matthew A. Cherry, é ideal para trabalhar a educação antirracista infantil por apresentar, de maneira recreativa e acessível, a construção da autoestima e a valorização da identidade negra. Nessa perspectiva, pode estimular crianças negras a reconhecerem seus cabelos, traços e características como elementos de sua identidade e cultura. A relação afetiva com o cabelo possibilita discussões sobre autoaceitação, representatividade e padrões estéticos que historicamente desvalorizam características negras.", linkAmazon: "https://www.amazon.com.br/dp/8501119768" },
-  { titulo: "Flávia e o Bolo de Chocolate", autora: "Míriam Leitão", editora: "Rocco Pequenos Leitores", ano: "2015", capa: "assets/capas/flavia-e-o-bolo-de-chocolate.jpg", resenhaTexto: "Flávia e o Bolo de Chocolate, de Míriam Leitão, pode ser uma ferramenta importante para a educação antirracista na infância por tratar, de forma sensível e próxima do universo infantil, da descoberta e da aceitação da própria identidade. A história permite conversar sobre as características físicas de Flávia e sobre o reconhecimento de sua identidade negra, abrindo espaço para que as crianças percebam que diferentes aparências e origens fazem parte da diversidade humana.", linkAmazon: "https://www.amazon.com.br/dp/8562500755" },
-  { titulo: "Ave Alegria", autora: "Sylvia Orthof", editora: "Gaia Editora", ano: "2014", capa: "assets/capas/ave-alegria.jpg", resenhaTexto: "Recomendamos o livro Ave Alegria, de Sylvia Orthof, para ser utilizado como recurso para a educação antirracista infantil por apresentar, de maneira lúdica e acessível às crianças, valores relacionados à justiça, à igualdade e à diversidade cultural. A partir desses princípios, a obra pode ser trabalhada sob uma ótica antirracista, estimulando crianças a reconhecer diferentes culturas e identidades negras não valorizadas. Sua valorização daquilo que é 'bom, justo e belo' possibilita ao educador criar discussões que relacionem literatura, diversidade e respeito às diferenças.", linkAmazon: "https://www.amazon.com.br/dp/8575554387" }
+  { titulo: "A Cor de Coraline", autora: "Alexandre Rampazo", editora: "Rocco Pequenos Leitores", ano: "2017", capa: "assets/capas/cor-de-coraline.jpg", resenhaTexto: "Coraline ouve do amigo Pedrinho o pedido “me empresta o lápis cor de pele?” e fica intrigada: qual é, afinal, a cor da pele? Ao revisitar sua caixa de lápis, ela descobre que cada tom é bonito e que é a diversidade que dá beleza ao mundo. Vencedor do Selo Seleção Cátedra 10 Unesco e finalista do Prêmio Jabuti 2018, o livro de Alexandre Rampazo propõe uma conversa sensível sobre identidade, diversidade e pertencimento desde a primeira infância.", linkAmazon: "https://www.amazon.com.br/cor-Coraline-Alexandre-Rampazo/dp/6589642028/" },
+  { titulo: "O Pequeno Príncipe Preto", autora: "Rodrigo França", editora: "Nova Fronteira", ano: "2020", capa: "assets/capas/pequeno-principe-preto.jpg", resenhaTexto: "Em um minúsculo planeta, o Pequeno Príncipe Preto vive ao lado de sua única companheira, uma árvore Baobá. Quando as ventanias chegam, ele viaja por outros planetas espalhando amor e empatia. Adaptação de uma peça infantil de Rodrigo França, o livro celebra a importância de valorizar quem somos e de onde viemos, mostrando a força dos laços de afeto e da coletividade.", linkAmazon: "https://www.amazon.com.br/pequeno-pr%C3%ADncipe-preto-Rodrigo-Fran%C3%A7a-ebook/dp/B084CX1YYD/" },
+  { titulo: "Amor de Cabelo", autora: "Matthew A. Cherry", editora: "Galerinha Record", ano: "2020", capa: "assets/capas/amor-de-cabelo.jpg", resenhaTexto: "A obra Amor de Cabelo, de Matthew A. Cherry, é ideal para trabalhar a educação antirracista infantil por apresentar, de maneira recreativa e acessível, a construção da autoestima e a valorização da identidade negra. Nessa perspectiva, pode estimular crianças negras a reconhecerem seus cabelos, traços e características como elementos de sua identidade e cultura.", linkAmazon: "https://www.amazon.com.br/dp/8501119768" },
+  { titulo: "Ave Alegria", autora: "Sylvia Orthof", editora: "Gaia Editora", ano: "2014", capa: "assets/capas/ave-alegria.jpg", resenhaTexto: "Recomendamos o livro Ave Alegria, de Sylvia Orthof, para ser utilizado como recurso para a educação antirracista infantil por apresentar, de maneira lúdica e acessível às crianças, valores relacionados à justiça, à igualdade e à diversidade cultural. A partir desses princípios, a obra pode ser trabalhada sob uma ótica antirracista, estimulando crianças a reconhecer diferentes culturas e identidades negras não valorizadas.", linkAmazon: "https://www.amazon.com.br/dp/8575554387" },
+  { titulo: "Lá no Rio Matapi", autora: "Anna Claudia Ramos e Layla Ramos Campelo", editora: "Leiturinha", ano: "2025", capa: "assets/capas/la-no-rio-matapi.jpg", resenhaTexto: "O livro acompanha Binho em sua rotina às margens do Rio Matapi, apresentando um cotidiano marcado pelo contato com a natureza, pelas brincadeiras e pela convivência familiar. Ao longo da narrativa, a criança conhece diferentes momentos do dia do personagem, desde o despertar até a hora de dormir, acompanhando suas descobertas e experiências. Com ilustrações de Thai Rodrigues, a obra valoriza a infância, a relação com o ambiente natural e elementos da cultura amazônica, aproximando os pequenos leitores de uma realidade repleta de afetividade, simplicidade e descobertas.", linkAmazon: "https://www.mercadolivre.com.br/livro-la-no-rio-matapi--original-leiturinha/up/MLBU4130761208" },
+  { titulo: "Menina Bonita do Laço de Fita", autora: "Ana Maria Machado", editora: "Ática", ano: "2011", capa: "assets/capas/menina-bonita.jpg", resenhaTexto: "A narrativa apresenta uma menina negra que desperta a admiração de um coelho branco, que deseja ter uma filha com a mesma aparência dela. Curioso para descobrir o segredo de sua cor, ele faz diversas perguntas à menina, que inventa diferentes explicações para sua pele. A história aborda a valorização da identidade negra, a beleza da diversidade e a importância da representatividade desde a infância. Por meio de uma narrativa delicada e de ilustrações marcantes, Ana Maria Machado constrói uma obra que permite trabalhar questões de identidade, respeito às diferenças e valorização das características individuais.", linkAmazon: "https://www.amazon.com.br/dp/8508147597" }
 ];
 
 const livrosGrid = document.getElementById('livros-grid');
 if (livrosGrid) {
-  livrosData.forEach((livro, index) => {
+  livrosData.forEach((livro) => {
     const card = document.createElement('div');
     card.className = 'livro-card';
-    card.innerHTML = `<img src="${livro.capa}" alt="Capa de ${livro.titulo}"><h4>${livro.titulo}</h4><p>${livro.autora}</p>`;
-    card.addEventListener('click', () => abrirModalLivro(index));
+    card.innerHTML = `<img src="${livro.capa}" alt="Capa de ${livro.titulo}" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<div style=&quot;width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:3px;margin-bottom:12px;padding:10px;text-align:center;font-size:0.8rem;color:var(--text-muted);&quot;>${livro.titulo.replace(/"/g,'&quot;')}</div>')"><h4>${livro.titulo}</h4><p>${livro.autora}</p>`;
+    card.addEventListener('click', () => {
+      document.getElementById('modal-livro-capa').src = livro.capa;
+      document.getElementById('modal-livro-titulo').innerText = livro.titulo;
+      document.getElementById('modal-livro-autor').innerText = livro.autora;
+      document.getElementById('modal-livro-editora').innerText = livro.editora;
+      document.getElementById('modal-livro-ano').innerText = livro.ano;
+      document.getElementById('modal-livro-resenha-texto').innerText = livro.resenhaTexto;
+      document.getElementById('modal-livro-amazon').href = livro.linkAmazon;
+      document.getElementById('modal-livro').classList.add('active');
+    });
     livrosGrid.appendChild(card);
   });
 }
-
-const modalLivro = document.getElementById('modal-livro');
-function abrirModalLivro(index) {
-  const livro = livrosData[index];
-  document.getElementById('modal-livro-capa').src = livro.capa;
-  document.getElementById('modal-livro-titulo').innerText = livro.titulo;
-  document.getElementById('modal-livro-autor').innerText = livro.autora;
-  document.getElementById('modal-livro-editora').innerText = livro.editora;
-  document.getElementById('modal-livro-ano').innerText = livro.ano;
-  document.getElementById('modal-livro-resenha-texto').innerText = livro.resenhaTexto;
-  document.getElementById('modal-livro-amazon').href = livro.linkAmazon;
-  modalLivro.classList.add('active');
+if (document.getElementById('fechar-modal-livro')) {
+  document.getElementById('fechar-modal-livro').addEventListener('click', () => document.getElementById('modal-livro').classList.remove('active'));
 }
-document.getElementById('fechar-modal-livro').addEventListener('click', () => modalLivro.classList.remove('active'));
 
 // =========================================================
-// 5. LÓGICA DO CINEBLUES
+// 5. CINEBLUES
 // =========================================================
 const filmesData = [
-  { id: 0, titulo: "Histórias Cruzadas", ano: "2011", direcao: "Tate Taylor", genero: "Drama", classificacao: "12 anos", poster: "assets/filmes/historias-cruzadas.jpg", imagemFundo: "assets/filmes/historias-cruzadas-ho.jpg", sinopse: "Uma jovem escritora decide entrevistar as mulheres negras que passaram a vida cuidando de famílias brancas nos anos 60. O que começa como um projeto de escrita se transforma em um ato de coragem e amizade.", temas: "Racismo estrutural, segregação, o papel da mulher negra na sociedade e a importância da escuta.", exibido: true, infantil: false },
+  { id: 0, titulo: "Histórias Cruzadas", ano: "2011", direcao: "Tate Taylor", genero: "Drama", classificacao: "12 anos", poster: "assets/filmes/historias-cruzadas.jpg", imagemFundo: "assets/filmes/historias-cruzadas-ho.jpeg", sinopse: "Uma jovem escritora decide entrevistar as mulheres negras que passaram a vida cuidando de famílias brancas nos anos 60. O que começa como um projeto de escrita se transforma em um ato de coragem e amizade.", temas: "Racismo estrutural, segregação, o papel da mulher negra na sociedade e a importância da escuta.", exibido: true, infantil: false },
   { id: 1, titulo: "Corra!", ano: "2017", direcao: "Jordan Peele", genero: "Suspense / Terror", classificacao: "16 anos", poster: "assets/filmes/corra.jpg", imagemFundo: "assets/filmes/corra-ho.jpg", sinopse: "Chris, um jovem negro, vai passar o fim de semana na casa dos pais de sua namorada branca. O que parecia ser uma recepção calorosa logo se revela um pesadelo perturbador sobre apropriação cultural e racismo velado.", temas: "Apropriação cultural, racismo velado, hipocrisia da sociedade liberal e o horror do racismo cotidiano.", exibido: true, infantil: false },
-  { id: 2, titulo: "A Princesa e o Sapo", ano: "2009", direcao: "Ron Clements, John Musker", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/princesa-e-o-sapo.jpg", imagemFundo: "assets/filmes/princesa-e-o-sapo-ho.jpg", sinopse: "Tiana é uma jovem negra de Nova Orleans que trabalha duro para realizar seu sonho de abrir um restaurante. Ao beijar um príncipe transformado em sapo, ela embarca em uma aventura que mudará sua vida.", temas: "Representatividade negra, empoderamento feminino, cultura de Nova Orleans, valorização do trabalho.", exibido: false, infantil: true },
-  { id: 3, titulo: "Kiriku e a Feiticeira", ano: "1998", direcao: "Michel Ocelot", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/kiriku.jpg", imagemFundo: "assets/filmes/kiriku-ho.jpg", sinopse: "Na África Ocidental, um bebê nasce falando e andando. Kiriku, um menino minúsculo e muito veloz, decide enfrentar a temida feiticeira Karabá para salvar sua aldeia.", temas: "Mitologia africana, ancestralidade, coragem, resistência e a força da comunidade.", exibido: false, infantil: true },
-  { id: 4, titulo: "Cada um na sua casa", ano: "2020", direcao: "Kris Pearn, Cory Evans", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/cada-um-na-sua-casa.jpg", imagemFundo: "assets/filmes/cada-um-na-sua-casa-ho.jpg", sinopse: "Cansados da negligência dos pais, os irmãos Willoughby criam um plano para se livrar deles. Durante a jornada, eles encontram uma nova família e aprendem sobre empatia e afeto.", temas: "Diversidade familiar, empatia, quebra de ciclos tóxicos e a importância do afeto.", exibido: false, infantil: true }
+  { id: 2, titulo: "A Princesa e o Sapo", ano: "2009", direcao: "Ron Clements, John Musker", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/princesa-e-o-sapo.jpg", imagemFundo: "assets/filmes/princesa-e-o-sapo-ho.jpeg", sinopse: "Tiana é uma jovem negra de Nova Orleans que trabalha duro para realizar seu sonho de abrir um restaurante. Ao beijar um príncipe transformado em sapo, ela embarca em uma aventura que mudará sua vida.", temas: "Representatividade negra, empoderamento feminino, cultura de Nova Orleans, valorização do trabalho.", exibido: false, infantil: true },
+  { id: 3, titulo: "Kiriku e a Feiticeira", ano: "1998", direcao: "Michel Ocelot", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/kiriku.jpg", imagemFundo: "assets/filmes/kiriku-ho.jpeg", sinopse: "Na África Ocidental, um bebê nasce falando e andando. Kiriku, um menino minúsculo e muito veloz, decide enfrentar a temida feiticeira Karabá para salvar sua aldeia.", temas: "Mitologia africana, ancestralidade, coragem, resistência e a força da comunidade.", exibido: false, infantil: true },
+  { id: 4, titulo: "Cada um na sua casa", ano: "2020", direcao: "Kris Pearn, Cory Evans", genero: "Animação / Infantil", classificacao: "Livre", poster: "assets/filmes/cada-um-na-sua-casa.jpg", imagemFundo: "assets/filmes/cada-um-na-sua-casa-ho.jpeg", sinopse: "Cansados da negligência dos pais, os irmãos Willoughby criam um plano para se livrar deles. Durante a jornada, eles encontram uma nova família e aprendem sobre empatia e afeto.", temas: "Diversidade familiar, empatia, quebra de ciclos tóxicos e a importância do afeto.", exibido: false, infantil: true }
 ];
 
 const cineGridExibidos = document.getElementById('cine-grid-exibidos');
@@ -232,57 +270,33 @@ if (cineGridExibidos && cineGridInfantil) {
     const card = document.createElement('div');
     card.className = 'filme-card-netflix';
     card.innerHTML = `${filme.exibido ? '<div class="selo-card-exibido">Já Exibido</div>' : ''}<img src="${filme.poster}" alt="Pôster de ${filme.titulo}" onerror="this.src='https://via.placeholder.com/300x450/111/FFF?text=Falta+Foto'">`;
-    card.addEventListener('click', () => { atualizarHero(filme); if(mainContainer) mainContainer.scrollTo({ top: 0, behavior: 'smooth' }); });
+    card.addEventListener('click', () => { atualizarHero(filme); rolarAoTopo(true); });
     if (filme.infantil) cineGridInfantil.appendChild(card);
     else cineGridExibidos.appendChild(card);
   });
   atualizarHero(filmesData.find(f => f.exibido));
 }
 
-const originalAtualizarHero = atualizarHero;
-window.atualizarHero = function(filme) {
-  const fundoAnterior = cineHero.style.backgroundImage;
-  originalAtualizarHero(filme);
-  if(mainContainer) mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const fantasma = document.createElement('div');
-  fantasma.className = 'cine-hero-ghost';
-  fantasma.style.backgroundImage = fundoAnterior;
-  cineHero.prepend(fantasma);
-  requestAnimationFrame(() => fantasma.classList.add('some'));
-  setTimeout(() => fantasma.remove(), 800);
-  const conteudo = cineHero.querySelector('.cine-hero-content');
-  conteudo.classList.remove('troca'); void conteudo.offsetWidth; conteudo.classList.add('troca');
-};
-
-document.querySelectorAll('.filme-card-netflix').forEach((card, index) => {
-  const novoCard = card.cloneNode(true);
-  card.parentNode.replaceChild(novoCard, card);
-  novoCard.addEventListener('click', () => { const filme = filmesData[index]; window.atualizarHero(filme); });
-});
-
-document.getElementById('btn-hero-detalhes').addEventListener('click', () => abrirModalFilme(filmeAtualId));
-const modalFilme = document.getElementById('modal-filme');
-const btnFecharFilme = document.getElementById('fechar-modal-filme');
-
-function abrirModalFilme(index) {
-  const filme = filmesData.find(f => f.id === index);
-  if(!filme) return;
-  document.getElementById('modal-filme-poster').src = filme.poster;
-  document.getElementById('modal-filme-titulo').innerText = filme.titulo;
-  document.getElementById('modal-filme-ano').innerText = filme.ano;
-  document.getElementById('modal-filme-direcao').innerText = filme.direcao;
-  document.getElementById('modal-filme-classificacao').innerText = filme.classificacao;
-  document.getElementById('modal-filme-sinopse').innerText = filme.sinopse;
-  document.getElementById('modal-filme-temas').innerText = filme.temas;
-  document.getElementById('modal-filme-selo').style.display = filme.exibido ? 'block' : 'none';
-  modalFilme.classList.add('active');
+if (document.getElementById('btn-hero-detalhes')) {
+  document.getElementById('btn-hero-detalhes').addEventListener('click', () => {
+    const filme = filmesData.find(f => f.id === filmeAtualId);
+    document.getElementById('modal-filme-poster').src = filme.poster;
+    document.getElementById('modal-filme-titulo').innerText = filme.titulo;
+    document.getElementById('modal-filme-ano').innerText = filme.ano;
+    document.getElementById('modal-filme-direcao').innerText = filme.direcao;
+    document.getElementById('modal-filme-classificacao').innerText = filme.classificacao;
+    document.getElementById('modal-filme-sinopse').innerText = filme.sinopse;
+    document.getElementById('modal-filme-temas').innerText = filme.temas;
+    document.getElementById('modal-filme-selo').style.display = filme.exibido ? 'block' : 'none';
+    document.getElementById('modal-filme').classList.add('active');
+  });
 }
-if (btnFecharFilme) btnFecharFilme.addEventListener('click', () => modalFilme.classList.remove('active'));
-if (modalFilme) modalFilme.addEventListener('click', (e) => { if (e.target === modalFilme) modalFilme.classList.remove('active'); });
+if (document.getElementById('fechar-modal-filme')) {
+  document.getElementById('fechar-modal-filme').addEventListener('click', () => document.getElementById('modal-filme').classList.remove('active'));
+}
 
 // =========================================================
-// 6. LÓGICA DO QUIZ (PERGUNTAS)
+// 6. LÓGICA DO QUIZ
 // =========================================================
 const perguntasQuiz = [
   { id: 1, texto: "Imagine que seu filho, de 3 anos, participa de uma atividade recreativa na escola. Você percebe que ele foi escolhido para usar uma máscara de macaco enquanto os colegas cantavam uma música associando-o ao animal. A escola diz que é brincadeira, mas ele ficou constrangido. O que você faria?", opcoes: [{ letra: "A", texto: "Conversaria primeiro com meu filho e aguardaria a oportunidade de entender melhor como a atividade foi organizada antes de procurar a escola.", pontos: 0 },{ letra: "B", texto: "Procuraria a professora e questionaria diretamente sua escolha, deixando claro que determinadas brincadeiras podem ultrapassar limites.", pontos: 1 },{ letra: "C", texto: "Solicitaria uma conversa com a coordenação para compreender como esse tipo de atividade é planejado e quais critérios são utilizados.", pontos: 2 },{ letra: "D", texto: "Conversaria com meu filho e levaria a preocupação à coordenação, propondo que a escola reveja a atividade e discuta com os profissionais como representações afetam crianças negras.", pontos: 3 }] },
@@ -296,6 +310,7 @@ let perguntaAtual = 0;
 let pontuacaoTotal = 0;
 let respostasUsuario = {};
 let classificacaoCasos = {};
+let cartaSelecionada = null;
 
 function iniciarQuiz() {
   document.querySelectorAll('.quiz-screen').forEach(tela => tela.classList.remove('active'));
@@ -333,7 +348,7 @@ function renderizarPergunta() {
       btn.addEventListener('click', () => {
         if (container.classList.contains('travado')) return;
         container.classList.add('travado'); btn.classList.add('selecionada');
-        pontuacaoTotal += o.pontos; respostasUsuario[p.id] = o.texto;
+        pontuacaoTotal += o.pontos; respostasUsuario[p.id] = o.letra;
         if (perguntaAtual + 1 === total) barra.style.width = '100%';
         setTimeout(() => {
           perguntaAtual++;
@@ -358,7 +373,7 @@ function renderizarPergunta() {
 }
 
 // =========================================================
-// 7. DRAG AND DROP
+// 7. DRAG AND DROP (CLASSIFICAÇÃO)
 // =========================================================
 const casos = [
   { id: 'caso1', titulo: 'Máscara de Macaco na Escola' },
@@ -371,32 +386,94 @@ const casos = [
 function iniciarClassificacao() {
   document.querySelectorAll('.quiz-screen').forEach(tela => tela.classList.remove('active'));
   document.getElementById('quiz-classificacao').classList.add('active');
-  const pool = document.getElementById('casos-pool'); pool.innerHTML = ''; classificacaoCasos = {};
+  
+  const pool = document.getElementById('casos-pool'); 
+  if (pool) pool.innerHTML = ''; 
+  
+  const zonaRealArea = document.querySelector('#zona-real .drop-area');
+  const zonaFicticioArea = document.querySelector('#zona-ficticio .drop-area');
+  if (zonaRealArea) zonaRealArea.innerHTML = '';
+  if (zonaFicticioArea) zonaFicticioArea.innerHTML = '';
+
+  classificacaoCasos = {};
+  cartaSelecionada = null;
+
   casos.forEach(c => {
     const card = document.createElement('div');
-    card.className = 'caso-card'; card.draggable = true; card.id = c.id; card.innerText = c.titulo;
-    card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', c.id); card.classList.add('dragging'); });
+    card.className = 'caso-card'; 
+    card.draggable = true; 
+    card.id = c.id; 
+    card.innerText = c.titulo;
+    
+    card.addEventListener('dragstart', (e) => { 
+      e.dataTransfer.setData('text/plain', c.id); 
+      card.classList.add('dragging'); 
+    });
     card.addEventListener('dragend', () => card.classList.remove('dragging'));
-    card.addEventListener('click', () => {
-      const zoneReal = document.getElementById('zona-real').querySelector('.drop-area');
-      const zoneFict = document.getElementById('zona-ficticio').querySelector('.drop-area');
-      if (card.parentElement.classList.contains('drop-area')) { pool.appendChild(card); delete classificacaoCasos[c.id]; } 
-      else {
-         if (!card.dataset.estado || card.dataset.estado === 'ficticio') { zoneReal.appendChild(card); card.dataset.estado = 'real'; classificacaoCasos[c.id] = 'real'; } 
-         else { zoneFict.appendChild(card); card.dataset.estado = 'ficticio'; classificacaoCasos[c.id] = 'ficticio'; }
+    
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cartaSelecionada === card) {
+        card.classList.remove('selecionado');
+        cartaSelecionada = null;
+      } else {
+        if (cartaSelecionada) cartaSelecionada.classList.remove('selecionado');
+        card.classList.add('selecionado');
+        cartaSelecionada = card;
       }
     });
-    pool.appendChild(card);
+
+    if(pool) pool.appendChild(card);
   });
+
   document.querySelectorAll('.drop-zone').forEach(zone => {
-    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-    zone.addEventListener('drop', (e) => {
-      e.preventDefault(); zone.classList.remove('drag-over');
-      const id = e.dataTransfer.getData('text/plain'); const card = document.getElementById(id);
-      if (card) { zone.querySelector('.drop-area').appendChild(card); card.dataset.estado = zone.dataset.tipo; classificacaoCasos[id] = zone.dataset.tipo; }
+    const cloneZone = zone.cloneNode(true);
+    if(zone.parentNode) zone.parentNode.replaceChild(cloneZone, zone);
+    
+    cloneZone.addEventListener('click', (e) => {
+      const cardTarget = e.target.closest('.caso-card');
+      
+      if (cardTarget && !cartaSelecionada) {
+        if(pool) pool.appendChild(cardTarget);
+        delete classificacaoCasos[cardTarget.id];
+        cardTarget.removeAttribute('data-estado');
+        return;
+      }
+
+      if (cartaSelecionada) {
+        cloneZone.querySelector('.drop-area').appendChild(cartaSelecionada);
+        classificacaoCasos[cartaSelecionada.id] = cloneZone.dataset.tipo;
+        cartaSelecionada.dataset.estado = cloneZone.dataset.tipo;
+        cartaSelecionada.classList.remove('selecionado');
+        cartaSelecionada = null;
+      }
+    });
+
+    cloneZone.addEventListener('dragover', (e) => { e.preventDefault(); cloneZone.classList.add('drag-over'); });
+    cloneZone.addEventListener('dragleave', () => cloneZone.classList.remove('drag-over'));
+    cloneZone.addEventListener('drop', (e) => {
+      e.preventDefault(); cloneZone.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain'); 
+      const card = document.getElementById(id);
+      if (card) { 
+        cloneZone.querySelector('.drop-area').appendChild(card); 
+        card.dataset.estado = cloneZone.dataset.tipo; 
+        classificacaoCasos[id] = cloneZone.dataset.tipo; 
+        card.classList.remove('selecionado');
+        if (cartaSelecionada === card) cartaSelecionada = null;
+      }
     });
   });
+
+  if(pool) pool.onclick = (e) => {
+    if (cartaSelecionada && !e.target.closest('.caso-card')) {
+      pool.appendChild(cartaSelecionada);
+      delete classificacaoCasos[cartaSelecionada.id];
+      cartaSelecionada.removeAttribute('data-estado');
+      cartaSelecionada.classList.remove('selecionado');
+      cartaSelecionada = null;
+    }
+  };
 }
 
 function mostrarRevelacao() {
@@ -408,7 +485,7 @@ function mostrarRevelacao() {
 function mostrarNoticias() {
   document.querySelectorAll('.quiz-screen').forEach(tela => tela.classList.remove('active'));
   document.getElementById('quiz-noticias').classList.add('active');
-  if(mainContainer) mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
+  rolarAoTopo(true);
 }
 
 // =========================================================
@@ -438,41 +515,30 @@ function shuffleArray(array) {
 
 async function buscarRecomendacoes(perfilTexto) {
   const perfilChave = MAPA_PERFIS_SUPABASE[perfilTexto] || 'Omissao';
-  
-  if (!supabaseClient) {
-    console.error("❌ Erro: Cliente Supabase não inicializado.");
+  if (!supabaseClient) { console.error("❌ Cliente Supabase não inicializado."); return null; }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('recomendacoes')
+      .select('*')
+      .eq('perfil', perfilChave)
+      .eq('ativo', true);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) return null;
+
+    const sorteadas = shuffleArray([...data]).slice(0, 3);
+    return sorteadas.map(item => ({
+      tipo: item.tipo.charAt(0).toUpperCase() + item.tipo.slice(1).toLowerCase(),
+      titulo: item.titulo,
+      autor: item.autor,
+      justificativa: item.justificativa
+    }));
+  } catch (err) {
+    console.error("❌ ERRO no Supabase:", err.message);
     return null;
   }
-
-  console.log(`🔍 Buscando recomendações no Supabase para o perfil: ${perfilChave}...`);
-
-  const { data, error } = await supabaseClient
-    .from('recomendacoes')
-    .select('*')
-    .eq('perfil', perfilChave)
-    .eq('ativo', true);
-
-  if (error) {
-    console.error("❌ Erro na consulta ao Supabase:", error);
-    // Dica: Verifique se as políticas de RLS estão corretas no painel do Supabase.
-    return null;
-  }
-
-  if (!data || data.length === 0) {
-    console.warn("⚠️ Nenhuma recomendação encontrada para este perfil. O banco está populado?");
-    return null;
-  }
-
-  console.log(`✅ ${data.length} recomendações encontradas. Sorteando 3...`);
-  
-  const sorteadas = shuffleArray([...data]).slice(0, 3);
-  
-  return sorteadas.map(item => ({
-    tipo: item.tipo.charAt(0).toUpperCase() + item.tipo.slice(1).toLowerCase(),
-    titulo: item.titulo,
-    autor: item.autor,
-    justificativa: item.justificativa
-  }));
 }
 
 async function mostrarDiagnostico() {
@@ -485,44 +551,48 @@ async function mostrarDiagnostico() {
 
   salvarNoBancoDeDados(pontuacaoTotal, perfil, respostasUsuario, classificacaoCasos);
 
+  document.getElementById('resultado-perfil').innerText = perfil;
+  document.getElementById('resultado-texto').innerText = textoFeedback;
+  
   document.querySelectorAll('.quiz-screen').forEach(tela => tela.classList.remove('active'));
   document.getElementById('quiz-resultado').classList.add('active');
-  if(mainContainer) mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
+  rolarAoTopo(true);
 
   if(window.carteirinha) {
     window.carteirinha.definirPerfil(perfil);
     
-    // Tenta buscar no banco, se falhar, usa fallback para não quebrar
     const recomendacoesSupabase = await buscarRecomendacoes(perfil);
     
     if (recomendacoesSupabase) {
       window.carteirinha.definirRecomendacoes(recomendacoesSupabase);
     } else {
       window.carteirinha.definirRecomendacoes([
-        { tipo: 'Aviso', titulo: 'Sem recomendações', autor: 'Verifique o console', justificativa: 'Não foi possível carregar as recomendações do banco de dados.' }
+        { tipo: 'Aviso', titulo: 'Sem recomendações', autor: 'Verifique o console (F12)', justificativa: 'Não foi possível carregar as recomendações do banco de dados. Rode o SQL no Supabase.' }
       ]);
     }
   }
 }
 
 function reiniciarQuiz() {
+  document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
   document.querySelectorAll('.quiz-screen').forEach(tela => tela.classList.remove('active'));
   document.getElementById('quiz-intro').classList.add('active');
-  if(mainContainer) mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
+  rolarAoTopo(true);
 }
 
 // =========================================================
-// 9. SCRIPT DA CARTEIRINHA E IMPRESSÃO (POST)
+// 9. SCRIPT DA CARTEIRINHA E DOWNLOAD
 // =========================================================
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const wrapper = $('ct-wrapper'), card = $('ct-card'), persp = $('ct-persp');
+  const wrapper = $('ct-wrapper'), card = $('ct-card');
   if (!wrapper || !card) return;
 
-  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const front = $('ct-front'), back = $('ct-back');
+  let corAtual = '#c8932b';
 
+  // ---------- virar cartão ----------
   function virar(forcar) {
     const virada = typeof forcar === 'boolean' ? forcar : !card.classList.contains('ct-virada');
     card.classList.toggle('ct-virada', virada);
@@ -531,25 +601,8 @@ function reiniciarQuiz() {
     back.setAttribute('aria-hidden', String(!virada));
   }
   card.addEventListener('click', () => virar());
-  card.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); virar(); }
-  });
 
-  if (!reduz) {
-    persp.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const r = persp.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.setProperty('--ct-ry', `${(x * 10).toFixed(2)}deg`);
-      card.style.setProperty('--ct-rx', `${(-y * 8).toFixed(2)}deg`);
-    });
-    persp.addEventListener('pointerleave', () => {
-      card.style.setProperty('--ct-rx', '0deg');
-      card.style.setProperty('--ct-ry', '0deg');
-    });
-  }
-
+  // ---------- cor de destaque ----------
   function luminancia(hex) {
     const n = parseInt(hex.slice(1), 16);
     const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -561,7 +614,6 @@ function reiniciarQuiz() {
     const comEscuro = (L + 0.05) / (luminancia('#1b140d') + 0.05);
     return comBranco > comEscuro ? '#ffffff' : '#1b140d';
   }
-  let corAtual = '#c8932b';
   function aplicarCor(hex) {
     corAtual = hex;
     wrapper.style.setProperty('--card-accent', hex);
@@ -570,36 +622,89 @@ function reiniciarQuiz() {
   }
   wrapper.querySelectorAll('.ct-cor').forEach(b => b.addEventListener('click', () => aplicarCor(b.dataset.color)));
 
+  // ---------- nome ----------
   const inputNome = $('ct-input-nome');
   function atualizarNome() { $('ct-nome').textContent = inputNome.value.trim() || 'Participante'; }
-  inputNome.addEventListener('input', atualizarNome);
+  if(inputNome) inputNome.addEventListener('input', atualizarNome);
 
-  const foto = $('ct-foto'), inputFoto = $('ct-input-foto'), btnRemover = $('ct-remover-foto');
-  const btnUpload = wrapper.querySelector('.ct-btn-upload');
-  function definirFoto(dataUrl) {
-    foto.style.backgroundImage = dataUrl ? `url("${dataUrl}")` : '';
-    foto.classList.toggle('ct-com-foto', !!dataUrl);
-    btnRemover.hidden = !dataUrl;
-    btnUpload.textContent = dataUrl ? 'Trocar imagem' : 'Escolher imagem';
+  // ---------- FOTO / AVATAR ----------
+  const fotoEl = $('ct-foto');
+  const inputFoto = $('ct-input-foto');
+  const btnRemover = $('ct-remover-foto');
+  const avatarBtns = wrapper.querySelectorAll('.ct-avatar-btn[data-avatar]');
+  const textoFoto = fotoEl ? fotoEl.querySelector('.ct-foto-texto') : null;
+
+  function definirAvatar(tipo) {
+    fotoEl.style.removeProperty('background-image');
+    fotoEl.style.removeProperty('background-size');
+    fotoEl.style.removeProperty('background-position');
+    fotoEl.dataset.avatar = tipo;
+    fotoEl.classList.remove('ct-com-foto');
+    if (textoFoto) textoFoto.style.display = 'none';
+    avatarBtns.forEach(b => b.classList.toggle('ativo', b.dataset.avatar === tipo));
+    if (btnRemover) btnRemover.hidden = true;
   }
-  inputFoto.addEventListener('change', async () => {
-    const file = inputFoto.files[0];
-    if (!file || !file.type.startsWith('image/')) return;
-    const url = URL.createObjectURL(file);
-    try {
-      const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = url; });
-      const esc = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      definirFoto(c.toDataURL('image/jpeg', 0.9));
-    } catch (e) {
-      console.error('[Carteirinha] Não foi possível ler a imagem:', e);
-      alert('Não foi possível abrir essa imagem. Tente uma foto em JPG ou PNG.');
-    } finally { URL.revokeObjectURL(url); }
-  });
-  btnRemover.addEventListener('click', () => { definirFoto(null); inputFoto.value = ''; });
 
+  function definirFoto(dataUrl) {
+    // inline + important vence o "background-image: none !important" do CSS
+    fotoEl.style.setProperty('background-image', `url("${dataUrl}")`, 'important');
+    fotoEl.style.setProperty('background-size', 'cover', 'important');
+    fotoEl.style.setProperty('background-position', 'center', 'important');
+    fotoEl.classList.add('ct-com-foto');
+    if (textoFoto) textoFoto.style.display = 'none';
+    avatarBtns.forEach(b => b.classList.remove('ativo'));
+    if (btnRemover) btnRemover.hidden = false;
+  }
+
+  function lerArquivoComoDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);   // Base64 (data URL)
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Reduz fotos grandes (celular) para não pesar na memória nem na exportação
+  function reduzirImagem(dataUrl, max = 600) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.88));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  avatarBtns.forEach(btn => btn.addEventListener('click', () => definirAvatar(btn.dataset.avatar)));
+  if (btnRemover) btnRemover.addEventListener('click', () => definirAvatar('padrao'));
+
+  if (inputFoto) {
+    inputFoto.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { alert('Escolha um arquivo de imagem.'); return; }
+      try {
+        const dataUrl = await lerArquivoComoDataURL(file);
+        definirFoto(await reduzirImagem(dataUrl));
+      } catch (err) {
+        console.error('Erro ao ler a foto:', err);
+        alert('Não foi possível carregar a foto.');
+      }
+      inputFoto.value = ''; // permite escolher a mesma foto de novo
+    });
+  }
+
+  // ---------- perfil / recomendações ----------
   function definirPerfil(titulo) {
     $('ct-perfil').textContent = titulo || 'Complete o quiz';
     $('ct-def').textContent = DEFINICOES[titulo] || '';
@@ -625,89 +730,236 @@ function reiniciarQuiz() {
   }
 
   function resetar() {
-    inputNome.value = ''; inputFoto.value = '';
-    atualizarNome(); definirFoto(null);
-    aplicarCor('#c8932b'); virar(false);
-    definirPerfil(null); definirRecomendacoes([]);
+    if(inputNome) inputNome.value = '';
+    atualizarNome();
+    definirAvatar('padrao');
+    aplicarCor('#c8932b');
+    virar(false);
+    definirPerfil(null);
+    definirRecomendacoes([]);
   }
 
-  // NOVA FUNÇÃO DE IMPRESSÃO (ESTILO POST)
-  function montarImpressao() {
-    limparImpressao();
-    const area = document.createElement('div');
-    area.id = 'ct-print';
-    area.style.setProperty('--card-accent', corAtual);
-    area.style.setProperty('--card-on-accent', textoSobre(corAtual));
-    
-    // Cabeçalho do post
-    const header = document.createElement('div');
-    header.className = 'print-header';
-    header.innerHTML = `<h1>Meu Compromisso Antirracista</h1><p>Laboratório de Letramento Racial · IFPB Pedram de Fogo</p>`;
-    
-    // Corpo do post (Carteirinha Frente e Verso)
-    const body = document.createElement('div');
-    body.className = 'print-body';
-    
-    [['ct-front', 'Frente'], ['ct-back', 'Verso']].forEach(([id, legenda]) => {
-      const item = document.createElement('div'); item.className = 'ct-print-item';
-      const caixa = document.createElement('div'); caixa.className = 'ct-print-box ct-wrapper'; // Adicionado ct-wrapper para variáveis de CSS
-      caixa.style.setProperty('--card-accent', corAtual);
-      caixa.style.setProperty('--card-on-accent', textoSobre(corAtual));
-      
-      const clone = $(id).cloneNode(true);
-      clone.removeAttribute('id'); clone.removeAttribute('aria-hidden');
-      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-      caixa.appendChild(clone);
-      const leg = document.createElement('div'); leg.className = 'ct-print-legenda'; leg.textContent = legenda;
-      item.append(caixa, leg); body.appendChild(item);
+  // ---------- DOWNLOAD (frente em cima, verso embaixo) ----------
+  const NOME_ARQUIVO = 'carteirinha-quebrando-silencios.png';
+  let ultimaImagem = null;
+
+  // html2canvas não entende color-mix(): calculamos a cor na mão
+  function misturar(hexA, pA, hexB) {
+    const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+    const ch = s => Math.round(((a >> s) & 255) * pA + ((b >> s) & 255) * (1 - pA));
+    return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join('');
+  }
+
+  // Monta um "palco" plano (sem 3D) com UMA face, mantendo as variáveis CSS e o container de cqw
+  function montarPalco(faceOriginal) {
+    const accent = corAtual;
+    const palco = document.createElement('div');
+    palco.className = 'ct-wrapper';               // traz as variáveis CSS (--ct-paper, --ct-noise...)
+    palco.setAttribute('data-export', '1');
+    palco.style.cssText = 'position:fixed;left:-10000px;top:0;width:576px;padding:28px;box-sizing:border-box;background:#14110e;gap:0;align-items:stretch;';
+    palco.style.setProperty('--card-accent', accent);
+    palco.style.setProperty('--card-on-accent', textoSobre(accent));
+    palco.style.setProperty('--ct-accent-text', misturar(accent, 0.62, '#2b2118'));
+
+    const cena = document.createElement('div');
+    cena.className = 'ct-scene';                  // container-type: inline-size (necessário p/ cqw)
+    cena.style.width = '520px';
+
+    const persp = document.createElement('div');
+    persp.className = 'ct-persp';
+    persp.style.perspective = 'none';
+
+    const clone = faceOriginal.cloneNode(true);   // mantém ids (o selo SVG depende deles)
+    clone.removeAttribute('aria-hidden');
+    clone.style.transform = 'none';
+    clone.style.backfaceVisibility = 'visible';
+    clone.style.webkitBackfaceVisibility = 'visible';
+
+    // Transfere a foto (inclui o !important do estilo inline)
+    const fotoOrig = faceOriginal.querySelector('.ct-foto');
+    const fotoClone = clone.querySelector('.ct-foto');
+    if (fotoOrig && fotoClone) {
+      fotoClone.style.cssText = fotoOrig.style.cssText;
+      fotoClone.className = fotoOrig.className;
+      fotoClone.dataset.avatar = fotoOrig.dataset.avatar || 'padrao';
+    }
+
+    // Selo: html2canvas converte o SVG em imagem isolada, onde "currentColor" vira preto
+    const selo = clone.querySelector('.ct-selo');
+    if (selo) {
+      selo.style.mixBlendMode = 'normal';
+      const svg = selo.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', '109');
+        svg.setAttribute('height', '109');
+        [svg, ...svg.querySelectorAll('*')].forEach(el => {
+          ['fill', 'stroke'].forEach(attr => {
+            if (el.getAttribute(attr) === 'currentColor') el.setAttribute(attr, accent);
+          });
+        });
+      }
+    }
+
+    persp.appendChild(clone);
+    cena.appendChild(persp);
+    palco.appendChild(cena);
+    document.body.appendChild(palco);
+    return palco;
+  }
+
+  function capturar(palco) {
+    return html2canvas(palco, {
+      scale: 2,
+      backgroundColor: '#14110e',
+      useCORS: true,
+      logging: false,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: (doc) => {
+        const p = doc.querySelector('[data-export]');
+        if (p) { p.style.left = '0'; p.style.top = '0'; }
+      }
     });
-    
-    // Rodapé do post com @
-    const footer = document.createElement('div');
-    footer.className = 'print-footer';
-    footer.innerHTML = `
-      <span class="handle">@quebrandosilencios.ifpb</span>
-      <span class="hashtags">#QuebrandoSilencios #LetramentoRacial #EducaçãoAntirracista</span>
-    `;
-
-    area.appendChild(header);
-    area.appendChild(body);
-    area.appendChild(footer);
-    
-    document.body.appendChild(area);
-    document.documentElement.classList.add('ct-imprimindo');
   }
 
-  function limparImpressao() {
-    const antiga = $('ct-print'); if (antiga) antiga.remove();
-    document.documentElement.classList.remove('ct-imprimindo');
+  async function gerarImagemCartao() {
+    if (typeof html2canvas === 'undefined') throw new Error('html2canvas não foi carregado');
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+
+    const palcos = [montarPalco(front), montarPalco(back)];
+    try {
+      await new Promise(r => setTimeout(r, 200));
+      const cFrente = await capturar(palcos[0]);
+      const cVerso = await capturar(palcos[1]);
+
+      const W = Math.max(cFrente.width, cVerso.width);
+      const topo = 150, rodape = 130;
+      const final = document.createElement('canvas');
+      final.width = W;
+      final.height = topo + cFrente.height + cVerso.height + rodape;
+      const ctx = final.getContext('2d');
+
+      ctx.fillStyle = '#14110e';
+      ctx.fillRect(0, 0, final.width, final.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#c8932b';
+      ctx.font = '800 56px "Bricolage Grotesque", Inter, sans-serif';
+      ctx.fillText('Meu Compromisso Antirracista', W / 2, topo / 2);
+
+      ctx.drawImage(cFrente, (W - cFrente.width) / 2, topo);
+      ctx.drawImage(cVerso, (W - cVerso.width) / 2, topo + cFrente.height);
+
+      ctx.fillStyle = '#f2e9d8';
+      ctx.font = '36px "Special Elite", "Courier New", monospace';
+      ctx.fillText('@quebrandosilencios.ifpb', W / 2, topo + cFrente.height + cVerso.height + rodape / 2);
+
+      return final.toDataURL('image/png');
+    } finally {
+      palcos.forEach(p => p.remove());
+    }
   }
 
-  window.addEventListener('beforeprint', () => { if (wrapper.offsetParent !== null) montarImpressao(); });
-  window.addEventListener('afterprint', limparImpressao);
-  $('ct-imprimir').addEventListener('click', () => window.print());
+  function baixarDataURL(dataUrl) {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = NOME_ARQUIVO;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
 
+  const modalComp = $('modal-compartilhar');
+  const previewWrap = $('preview-compartilhar');
+  const previewImg = $('img-compartilhar');
+  const btnBaixar = $('btn-baixar-cartao');
+  const btnCompartilhar = $('ct-compartilhar');
+  const btnImprimir = $('ct-imprimir');
+  const btnFecharComp = $('fechar-modal-compartilhar');
+
+  async function abrirModalEGerar() {
+    modalComp.classList.add('active');
+    previewWrap.style.display = 'none';
+    btnBaixar.disabled = true;
+    btnBaixar.textContent = 'Gerando imagem...';
+    try {
+      ultimaImagem = await gerarImagemCartao();
+      previewImg.src = ultimaImagem;
+      previewWrap.style.display = 'block';
+      btnBaixar.textContent = 'Baixar Imagem';
+      btnBaixar.disabled = false;
+    } catch (err) {
+      console.error('Erro ao gerar imagem:', err);
+      btnBaixar.textContent = 'Tentar novamente';
+      btnBaixar.disabled = false;
+      ultimaImagem = null;
+    }
+  }
+
+  if (btnCompartilhar && modalComp) btnCompartilhar.addEventListener('click', abrirModalEGerar);
+
+  if (btnBaixar) {
+    btnBaixar.addEventListener('click', async () => {
+      if (ultimaImagem) { baixarDataURL(ultimaImagem); return; }
+      await abrirModalEGerar();
+    });
+  }
+
+  if (btnImprimir) {
+    btnImprimir.addEventListener('click', async () => {
+      const textoOriginal = btnImprimir.textContent;
+      btnImprimir.disabled = true;
+      btnImprimir.textContent = 'Gerando...';
+      try {
+        ultimaImagem = await gerarImagemCartao();
+        baixarDataURL(ultimaImagem);
+      } catch (err) {
+        console.error('Erro ao gerar imagem:', err);
+        alert('Ocorreu um erro ao gerar a imagem.');
+      } finally {
+        btnImprimir.disabled = false;
+        btnImprimir.textContent = textoOriginal;
+      }
+    });
+  }
+
+  if (btnFecharComp) btnFecharComp.addEventListener('click', () => modalComp.classList.remove('active'));
+
+  // ---------- expor API pública ----------
   window.carteirinha = { definirPerfil, definirRecomendacoes, resetar, virar };
   resetar();
 })();
 
 // =========================================================
-// 10. INTEGRAÇÃO SUPABASE (SALVAR RESPOSTAS DO QUIZ)
+// 10. SALVAR RESPOSTAS NO SUPABASE
 // =========================================================
 async function salvarNoBancoDeDados(pontuacao, perfil, respostas, classificacoes) {
-  if (!supabaseClient) return;
+  if (!supabaseClient) {
+    console.error('❌ Supabase não inicializado: respostas NÃO foram salvas.');
+    return false;
+  }
 
   const dadosParaSalvar = {
-    pontuacao: pontuacao, perfil: perfil,
-    q1: respostas['1'] || 'Não respondida', q2: respostas['2'] || 'Não respondida',
-    q3: respostas['3'] || 'Não respondida', q4: respostas['4'] || 'Não respondida',
-    q5_aberta: respostas['5'] || 'Não respondida',
-    caso1: classificacoes['caso1'] || null, caso2: classificacoes['caso2'] || null,
-    caso3: classificacoes['caso3'] || null, caso4: classificacoes['caso4'] || null,
-    caso5: classificacoes['caso5'] || null
+    pontuacao: Number(pontuacao) || 0,
+    perfil: perfil,
+    q1: respostas['1'] || null,
+    q2: respostas['2'] || null,
+    q3: respostas['3'] || null,
+    q4: respostas['4'] || null,
+    q5_aberta: respostas['5'] || 'Não respondida'
   };
 
-  const { error } = await supabaseClient.from('respostas_quiz').insert([dadosParaSalvar]);
-  if (error) console.error("❌ Erro ao salvar respostas:", error.message);
-  else console.log("✅ Respostas do quiz salvas no Supabase!");
+  try {
+    const { error } = await supabaseClient.from('respostas_quiz').insert(dadosParaSalvar);
+    if (error) {
+      console.error('❌ Erro ao salvar respostas:', error.code, error.message, error.details, error.hint);
+      return false;
+    }
+    console.log('✅ Respostas salvas no Supabase!');
+    return true;
+  } catch (err) {
+    console.error('❌ Falha inesperada ao salvar:', err);
+    return false;
+  }
 }

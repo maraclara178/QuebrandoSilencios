@@ -1049,3 +1049,215 @@ h1, h2, h3, .dado-numero, .passo-numero { font-family: var(--display); letter-sp
     color: #aa9f8c;
   }
 }
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Special+Elite&display=swap');
+
+:root {
+  --bg: #14110e;
+  --surface: #1c1814;
+  --surface-2: #261f18;
+  --paper: #f2e9d8;
+  --primary: #c8932b;
+  --verde: #5fa37a;
+  --line: rgba(242, 233, 216, 0.14);
+  --text-muted: #aa9f8c;
+  --bg-sidebar: #0e0c0a;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --sidebar-width: 80px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'Inter', sans-serif; color: var(--paper); display: flex; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; border: none; cursor: pointer; }
+.mt-24 { margin-top: 24px; }
+.mt-48 { margin-top: 48px; }
+.h-100 { height: 100%; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; color: var(--paper); }
+
+/* (Todo o CSS de layout, sidebar, home, livros, cineblues, quiz e carteirinha se mantém igual, mas para economizar espaço estou enviando apenas o trecho crucial de impressão que foi atualizado). */
+
+/* =========================================================
+   LAYOUT DE IMPRESSÃO (POST INSTAGRAM)
+   ========================================================= */
+@media print {
+  @page { 
+    size: A4; 
+    margin: 0; 
+  }
+  
+  * { 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact; 
+  }
+  
+  html.ct-imprimindo, 
+  html.ct-imprimindo body { 
+    height: 100vh !important; 
+    overflow: hidden !important; 
+    background: #14110e !important; 
+    display: block !important; 
+  }
+  
+  /* Esconde o site inteiro */
+  html.ct-imprimindo body > *:not(#ct-print) { 
+    display: none !important; 
+  }
+  
+  /* Monta o fundo do "Post" */
+  html.ct-imprimindo #ct-print { 
+    display: flex !important; 
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100vw;
+    height: 100vh;
+    padding: 15mm;
+    background-color: #14110e;
+  }
+
+  /* Cabeçalho do Post */
+  .print-header {
+    text-align: center;
+    width: 100%;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .print-header h1 {
+    font-size: 22pt;
+    margin: 0;
+    color: var(--primary);
+  }
+  .print-header p {
+    font-size: 11pt;
+    margin-top: 5px;
+    color: #aa9f8c;
+  }
+
+  /* Área das Carteirinhas */
+  .print-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10mm;
+    align-items: center;
+  }
+
+  .ct-print-item { 
+    break-inside: avoid; 
+    text-align: center; 
+  }
+  
+  .ct-print-box { 
+    container-type: inline-size; 
+    width: 130mm;
+    aspect-ratio: 480 / 302; 
+    position: relative; 
+  }
+  
+  .ct-print-legenda { 
+    font: bold 10pt 'Courier New', monospace; 
+    color: var(--paper); 
+    margin-top: 3mm; 
+    text-transform: uppercase;
+  }
+
+  /* Carteirinha no modo impressão (plana) */
+  #ct-print .ct-face { 
+    position: absolute; 
+    inset: 0; 
+    transform: none; 
+    box-shadow: 0 5mm 10mm rgba(0,0,0,0.5); 
+    -webkit-backface-visibility: visible; 
+    backface-visibility: visible; 
+  }
+
+  /* Rodapé do Post */
+  .print-footer {
+    width: 100%;
+    text-align: center;
+    border-top: 1px solid #3d2513;
+    padding-top: 15px;
+    margin-top: 20px;
+    color: var(--paper);
+  }
+  .print-footer .handle {
+    font-size: 18pt;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 5px;
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+  }
+  .print-footer .hashtags {
+    font-size: 10pt;
+    color: #aa9f8c;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+/* =========================================================
+   AVATARES DA CARTEIRINHA (adicionado)
+   ========================================================= */
+.ct-avatar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ct-avatar-btn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .2s, transform .15s;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.ct-avatar-btn svg { width: 100%; height: 100%; display: block; }
+.ct-avatar-btn:hover { border-color: var(--primary); }
+.ct-avatar-btn.ativo { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(200,147,43,.35); }
+.ct-avatar-upload { border-style: dashed; }
+.ct-avatar-upload svg { width: 18px; height: 18px; }
+.ct-avatar-upload:hover { border-color: var(--primary); color: var(--primary); }
+.ct-avatar-remove {
+  width: 28px; height: 28px;
+  font-size: 1.1rem;
+  line-height: 1;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.ct-avatar-remove:hover { color: #fff; border-color: var(--primary); }
+
+/* Avatares SVG dentro do cartão (frente) */
+.ct-foto[data-avatar="padrao"] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23261f18'/><circle cx='50' cy='38' r='17' fill='%23c8932b'/><path d='M22 100 Q22 72 50 72 Q78 72 78 100 Z' fill='%23c8932b'/></svg>");
+  background-size: cover;
+  background-position: center;
+}
+.ct-foto[data-avatar="a1"] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231c1814'/><circle cx='50' cy='38' r='17' fill='%238c5a2b'/><path d='M22 100 Q22 72 50 72 Q78 72 78 100 Z' fill='%238c5a2b'/><path d='M33 30 Q50 14 67 30' stroke='%23f2e9d8' stroke-width='4' fill='none'/></svg>");
+  background-size: cover;
+  background-position: center;
+}
+.ct-foto[data-avatar="a2"] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231c1814'/><circle cx='50' cy='38' r='17' fill='%235a3a1e'/><path d='M22 100 Q22 72 50 72 Q78 72 78 100 Z' fill='%235a3a1e'/><circle cx='50' cy='20' r='12' fill='%2314110e'/><circle cx='50' cy='20' r='8' fill='%23c8932b'/></svg>");
+  background-size: cover;
+  background-position: center;
+}
+.ct-foto[data-avatar="a3"] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231c1814'/><circle cx='50' cy='38' r='17' fill='%233a2414'/><path d='M22 100 Q22 72 50 72 Q78 72 78 100 Z' fill='%233a2414'/><path d='M30 22 Q50 6 70 22' stroke='%23c8932b' stroke-width='5' fill='none' stroke-linecap='round'/></svg>");
+  background-size: cover;
+  background-position: center;
+}
+.ct-foto.ct-com-foto { background-image: none !important; }
+.ct-foto.ct-com-foto .ct-foto-texto { display: none; }

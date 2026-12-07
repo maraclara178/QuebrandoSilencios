@@ -7,12 +7,14 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
   
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Bibliotecas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -38,13 +40,10 @@
       <a href="#" class="nav-item" data-target="page-quiz" title="Desafio de Reflexão">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path></svg>
       </a>
-      <a href="#" class="nav-item" data-target="page-materiais" title="Materiais">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-      </a>
     </nav>
 
     <div class="sidebar-bottom">
-      <a href="https://www.instagram.com/quebrandosilencios.ifpb" target="_blank" class="nav-item" title="Instagram">
+      <a href="https://www.instagram.com/quebrandosilencios.ifpb" target="_blank" rel="noopener" class="nav-item" title="Instagram">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
       </a>
     </div>
@@ -66,9 +65,9 @@
         <div class="hero-content">
           <p class="selo">Sobre o projeto</p>
           <h2>Quebrando Silêncios</h2>
-          <p>O Quebrando Silêncios surgiu da necessidade de discutir as relações raciais no ambiente escolar, considerando que a escola também pode reproduzir desigualdades presentes na sociedade. O projeto também se fundamenta na <a href="https://www.planalto.gov.br/ccivil_03/leis/2003/l10.639.htm" target="_blank" class="link-texto">Lei Federal nº 10.639/2003</a>, que tornou obrigatório o ensino da história e da cultura afro-brasileira e africana nas escolas públicas e privadas de ensino fundamental e médio no Brasil.</p>
+          <p>O Quebrando Silêncios surgiu da necessidade de discutir as relações raciais no ambiente escolar, considerando que a escola também pode reproduzir desigualdades presentes na sociedade. O projeto também se fundamenta na <a href="https://www.planalto.gov.br/ccivil_03/leis/2003/l10.639.htm" target="_blank" rel="noopener" class="link-texto">Lei Federal nº 10.639/2003</a>, que tornou obrigatório o ensino da história e da cultura afro-brasileira e africana nas escolas públicas e privadas de ensino fundamental e médio no Brasil.</p>
           <p>A partir disso, percebemos a importância de criar espaços de diálogo e reflexão sobre o racismo, contribuindo para que a comunidade escolar compreenda melhor essas questões.</p>
-          <p>Nesta edição, o projeto direciona suas ações ao <strong>público infantil</strong>, utilizando a literatura como ferramenta para promover o letramento racial desde a infância.</p>
+          <p>O Projeto Quebrando Silêncios, agora em sua segunda edição, direciona suas ações ao <strong>público infantil</strong>, utilizando a literatura como ferramenta para promover o letramento racial desde a infância.</p>
         </div>
         <div class="hero-image-wrapper">
           <div class="slide" data-slide>
@@ -87,9 +86,7 @@
             <h2>Dados e Estatísticas</h2>
             <span class="badge">Clique no cartão para ver o gráfico</span>
           </div>
-          <div id="lista-dados" class="dados-grade">
-            <p class="dados-aviso">Carregando dados…</p>
-          </div>
+          <div id="lista-dados" class="dados-grade" aria-live="polite"></div>
         </div>
 
         <div class="home-col-right">
@@ -261,12 +258,12 @@
           <h2 id="pergunta-texto" class="mt-24">Carregando pergunta...</h2>
           <div id="pergunta-opcoes" class="opcoes-container mt-24"></div>
           
-          <button id="btn-proxima-aberta" class="btn-assistir mt-24" style="display: none;" onclick="avancarPerguntaAberta()">Próxima Etapa</button>
+          <button id="btn-proxima-aberta" class="btn-assistir mt-24" style="display: none;">Concluir respostas</button>
         </div>
 
         <div id="quiz-classificacao" class="quiz-screen">
           <p class="selo" style="text-align: center;">Etapa 2</p>
-          <h2 style="text-align: center; color: var(--paper); margin-bottom: 8px;">Você acredita que isso aconteceu?</h2>
+          <h2 style="text-align: center; color: var(--paper); margin-bottom: 12px;">Você acredita que isso aconteceu?</h2>
           <p style="text-align: center; color: var(--text-muted); margin-bottom: 32px;">Alguns desses acontecimentos podem parecer fictícios. Arraste (ou clique) nos casos para classificá-los.</p>
 
           <div class="drag-board">
@@ -274,12 +271,12 @@
             <div class="zonas-container">
               <div class="drop-zone" id="zona-ficticio" data-tipo="ficticio">
                 <h3>Casos Fictícios</h3>
-                <p>Arraste para cá se acha que inventamos.</p>
+                <p>Toque no caso e depois aqui, ou arraste para cá se acha que inventamos.</p>
                 <div class="drop-area"></div>
               </div>
               <div class="drop-zone" id="zona-real" data-tipo="real">
                 <h3>Casos Reais</h3>
-                <p>Arraste para cá se acha que aconteceu.</p>
+                <p>Toque no caso e depois aqui, ou arraste para cá se acha que aconteceu.</p>
                 <div class="drop-area"></div>
               </div>
             </div>
@@ -293,7 +290,7 @@
         <div id="quiz-revelacao" class="quiz-screen" style="text-align: center;">
           <p class="selo">Quebrando Silêncios · Revelação</p>
           <h2 style="font-size: 2.5rem; color: var(--paper); line-height: 1.1; margin: 20px 0;">Você classificou os acontecimentos.<br>Mas existe algo que precisa saber.</h2>
-          <h1 style="font-size: 3.5rem; color: var(--primary); font-weight: 800; margin: 30px 0; text-transform: uppercase;">TODOS OS CASOS SÃO REAIS.</h1>
+          <h1 class="revelacao-titulo">TODOS OS CASOS SÃO REAIS.</h1>
           <p style="font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 40px;">Nenhuma dessas situações foi inventada. Cada uma delas representa um acontecimento de racismo que realmente ocorreu. <strong>Isso não é ficção. É a realidade de milhares de pessoas negras.</strong></p>
           <button class="btn-assistir" onclick="mostrarNoticias()">Ver as Reportagens Reais</button>
         </div>
@@ -305,23 +302,23 @@
           <div class="noticias-editorial">
             <div class="noticia-bloco">
               <div class="noticia-header"><span class="noticia-tag">Caso 1</span><h3>A Máscara de Macaco</h3><p class="noticia-veiculo">G1 · 03/06/2022</p></div>
-              <div class="noticia-body"><p>Uma mãe denunciou o uso de uma máscara de macaco em seu filho de 3 anos durante uma apresentação de circo em uma escola municipal de São Paulo. A escola alegou que era apenas uma brincadeira, mas a mãe considerou a ação racista e denunciou o caso.</p><a href="https://g1.globo.com/sp/sao-paulo/noticia/2022/06/03/mae-denuncia-caso-de-racismo-contra-filho-de-3-anos-fantasiado-de-macaco-em-escola-municipal-de-sp.ghtml" target="_blank" class="btn-link-noticia">Ler matéria original no G1 →</a></div>
+              <div class="noticia-body"><p>Uma mãe denunciou o uso de uma máscara de macaco em seu filho de 3 anos durante uma apresentação de circo em uma escola municipal de São Paulo. A escola alegou que era apenas uma brincadeira, mas a mãe considerou a ação racista e denunciou o caso.</p><a href="https://g1.globo.com/sp/sao-paulo/noticia/2022/06/03/mae-denuncia-caso-de-racismo-contra-filho-de-3-anos-fantasiado-de-macaco-em-escola-municipal-de-sp.ghtml" target="_blank" rel="noopener" class="btn-link-noticia">Ler matéria original no G1 →</a></div>
             </div>
             <div class="noticia-bloco">
               <div class="noticia-header"><span class="noticia-tag">Caso 2</span><h3>"Escurecendo a Loja"</h3><p class="noticia-veiculo">UOL · 2026 (Caso de 2018)</p></div>
-              <div class="noticia-body"><p>Noemi Oliveira Silva, uma trabalhadora negra, sofreu ofensas racistas no seu primeiro dia de trabalho em uma farmácia. Uma colega fez comentários preconceituosos, incluindo a expressão de que ela estaria "escurecendo a loja". A empresa foi condenada pela Justiça.</p><a href="https://noticias.uol.com.br/cotidiano/ultimas-noticias/2026/06/03/rede-farmacias-condenacao-tjma.ghtm" target="_blank" class="btn-link-noticia">Ler matéria original no UOL →</a></div>
+              <div class="noticia-body"><p>Noemi Oliveira Silva, uma trabalhadora negra, sofreu ofensas racistas no seu primeiro dia de trabalho em uma farmácia. Uma colega fez comentários preconceituosos, incluindo a expressão de que ela estaria "escurecendo a loja". A empresa foi condenada pela Justiça.</p><a href="https://noticias.uol.com.br/cotidiano/ultimas-noticias/2026/06/03/rede-farmacias-condenacao-tjma.ghtm" target="_blank" rel="noopener" class="btn-link-noticia">Ler matéria original no UOL →</a></div>
             </div>
             <div class="noticia-bloco">
               <div class="noticia-header"><span class="noticia-tag">Caso 3</span><h3>Abordagem em Shopping</h3><p class="noticia-veiculo">SBT News</p></div>
-              <div class="noticia-body"><p>Dois estudantes negros de uma escola privada foram vítimas de racismo em um shopping em Higienópolis, São Paulo. Seguranças abordaram o grupo de forma truculenta, questionando se os adolescentes estavam incomodando, mesmo estando acompanhados de uma amiga branca.</p><a href="https://sbtnews.sbt.com.br/noticia/brasil/alunos-de-escola-privada-sao-vitimas-de-racismo-em-shopping-de-higienopolis" target="_blank" class="btn-link-noticia">Ler matéria original no SBT News →</a></div>
+              <div class="noticia-body"><p>Dois estudantes negros de uma escola privada foram vítimas de racismo em um shopping em Higienópolis, São Paulo. Seguranças abordaram o grupo de forma truculenta, questionando se os adolescentes estavam incomodando, mesmo estando acompanhados de uma amiga branca.</p><a href="https://sbtnews.sbt.com.br/noticia/brasil/alunos-de-escola-privada-sao-vitimas-de-racismo-em-shopping-de-higienopolis" target="_blank" rel="noopener" class="btn-link-noticia">Ler matéria original no SBT News →</a></div>
             </div>
             <div class="noticia-bloco">
               <div class="noticia-header"><span class="noticia-tag">Caso 4</span><h3>Violência com Ambulantes</h3><p class="noticia-veiculo">Racismo Ambiental · 02/06/2025</p></div>
-              <div class="noticia-body"><p>Uma reportagem investigou relatos de violência policial contra vendedores ambulantes no centro de São Paulo. Segundo dados, mais da metade das vítimas de agressões eram pessoas negras, incluindo trabalhadores migrantes africanos e caribenhos.</p><a href="https://racismoambiental.net.br/2025/06/02/vendedores-ambulantes-do-centro-de-sao-paulo-relatam-rotina-de-violencia-da-policia/" target="_blank" class="btn-link-noticia">Ler matéria original →</a></div>
+              <div class="noticia-body"><p>Uma reportagem investigou relatos de violência policial contra vendedores ambulantes no centro de São Paulo. Segundo dados, mais da metade das vítimas de agressões eram pessoas negras, incluindo trabalhadores migrantes africanos e caribenhos.</p><a href="https://racismoambiental.net.br/2025/06/02/vendedores-ambulantes-do-centro-de-sao-paulo-relatam-rotina-de-violencia-da-policia/" target="_blank" rel="noopener" class="btn-link-noticia">Ler matéria original →</a></div>
             </div>
             <div class="noticia-bloco">
               <div class="noticia-header"><span class="noticia-tag">Caso 5</span><h3>Racismo Contra uma Família</h3><p class="noticia-veiculo">MPPE</p></div>
-              <div class="noticia-body"><p>Uma vizinha foi condenada pela Justiça por ofensas racistas contra uma família. Os ataques incluíam comentários ofensivos sobre a cor da pele e comparações com animais, afetando a tranquilidade de todos dentro da própria casa.</p><a href="https://portal.mppe.mp.br/w/em-acao-penal-do-mppe-justica-condena-mulher-pelo-crime-de-racismo-contra-uma-familia" target="_blank" class="btn-link-noticia">Ler matéria original do MPPE →</a></div>
+              <div class="noticia-body"><p>Uma vizinha foi condenada pela Justiça por ofensas racistas contra uma família. Os ataques incluíam comentários ofensivos sobre a cor da pele e comparações com animais, afetando a tranquilidade de todos dentro da própria casa.</p><a href="https://portal.mppe.mp.br/w/em-acao-penal-do-mppe-justica-condena-mulher-pelo-crime-de-racismo-contra-uma-familia" target="_blank" rel="noopener" class="btn-link-noticia">Ler matéria original do MPPE →</a></div>
             </div>
           </div>
 
@@ -331,11 +328,19 @@
           </div>
         </div>
 
-        <!-- TELA 6: DIAGNÓSTICO FINAL E CARTEIRINHA (CLAUDE) -->
+        <!-- RESULTADO -->
         <div id="quiz-resultado" class="quiz-screen">
+
+          <div class="resultado-devolutiva">
+            <p class="selo">Sua devolutiva educativa</p>
+            <h2 id="resultado-perfil">Carregando...</h2>
+            <p id="resultado-texto"></p>
+            <p class="resultado-fontes">Baseado nas situações e literaturas de: Silvio Almeida (2019) · Eliane Cavalleiro (2003) · Nilma Lino Gomes (2011)</p>
+          </div>
+
           <section class="ct-wrapper" id="ct-wrapper" aria-labelledby="ct-titulo-secao">
             <h2 class="ct-titulo-secao" id="ct-titulo-secao">Sua carteirinha de compromisso</h2>
-            <p class="ct-sub">Personalize, vire para ver as recomendações e, se quiser, imprima frente e verso.</p>
+            <p class="ct-sub">Personalize, vire para ver as recomendações, compartilhe nas redes ou baixe frente e verso.</p>
 
             <div class="ct-controles">
               <div class="ct-grupo">
@@ -343,11 +348,25 @@
                 <input class="ct-input" type="text" id="ct-input-nome" maxlength="30" placeholder="Como quer ser chamado(a)?" autocomplete="off">
               </div>
               <div class="ct-grupo">
-                <span class="ct-label">Foto 3×4 (fica só no seu aparelho)</span>
-                <div class="ct-upload">
-                  <button type="button" class="ct-btn-upload" tabindex="-1">Escolher imagem</button>
-                  <input type="file" id="ct-input-foto" accept="image/*" aria-label="Escolher foto para a carteirinha">
-                  <button type="button" class="ct-remover" id="ct-remover-foto" hidden>Remover</button>
+                <span class="ct-label">Foto ou avatar</span>
+                <div class="ct-avatar-group">
+                  <button type="button" class="ct-avatar-btn ativo" data-avatar="padrao" aria-label="Avatar padrão" title="Padrão">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#261f18"/><circle cx="50" cy="38" r="17" fill="#c8932b"/><path d="M22 100 Q22 72 50 72 Q78 72 78 100 Z" fill="#c8932b"/></svg>
+                  </button>
+                  <button type="button" class="ct-avatar-btn" data-avatar="a1" aria-label="Avatar 1" title="Avatar 1">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1814"/><circle cx="50" cy="38" r="17" fill="#8c5a2b"/><path d="M22 100 Q22 72 50 72 Q78 72 78 100 Z" fill="#8c5a2b"/><path d="M33 30 Q50 14 67 30" stroke="#f2e9d8" stroke-width="4" fill="none"/></svg>
+                  </button>
+                  <button type="button" class="ct-avatar-btn" data-avatar="a2" aria-label="Avatar 2" title="Avatar 2">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1814"/><circle cx="50" cy="38" r="17" fill="#5a3a1e"/><path d="M22 100 Q22 72 50 72 Q78 72 78 100 Z" fill="#5a3a1e"/><circle cx="50" cy="20" r="12" fill="#14110e"/><circle cx="50" cy="20" r="8" fill="#c8932b"/></svg>
+                  </button>
+                  <button type="button" class="ct-avatar-btn" data-avatar="a3" aria-label="Avatar 3" title="Avatar 3">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1814"/><circle cx="50" cy="38" r="17" fill="#3a2414"/><path d="M22 100 Q22 72 50 72 Q78 72 78 100 Z" fill="#3a2414"/><path d="M30 22 Q50 6 70 22" stroke="#c8932b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+                  </button>
+                  <label class="ct-avatar-btn ct-avatar-upload" title="Enviar foto" aria-label="Enviar foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <input type="file" id="ct-input-foto" accept="image/*" aria-label="Escolher foto" style="display:none">
+                  </label>
+                  <button type="button" class="ct-avatar-btn ct-avatar-remove" id="ct-remover-foto" hidden aria-label="Remover foto">×</button>
                 </div>
               </div>
               <div class="ct-grupo">
@@ -361,10 +380,11 @@
               </div>
             </div>
 
-            <div class="ct-scene">
+            <div class="ct-scene" id="ct-scene">
               <div class="ct-persp" id="ct-persp">
                 <div class="ct-card" id="ct-card" role="button" tabindex="0" aria-pressed="false" aria-label="Carteirinha do participante. Pressione Enter ou toque para virar e ver as recomendações.">
                   <div class="ct-inner">
+
                     <!-- FRENTE -->
                     <div class="ct-face ct-front" id="ct-front">
                       <div class="ct-marca" aria-hidden="true"><span>Quebrando Silêncios</span></div>
@@ -374,7 +394,7 @@
                           <span class="ct-termo">TERMO DE<br>COMPROMISSO</span>
                         </div>
                         <div class="ct-corpo">
-                          <div class="ct-foto" id="ct-foto"><span class="ct-foto-texto">FOTO<br>3×4</span></div>
+                          <div class="ct-foto" id="ct-foto" data-avatar="padrao"><span class="ct-foto-texto">FOTO<br>3×4</span></div>
                           <div class="ct-campos">
                             <div>
                               <span class="ct-campo-rotulo">NOME</span>
@@ -429,34 +449,25 @@
                         </svg>
                       </div>
                     </div>
+
                   </div>
                 </div>
               </div>
             </div>
+
             <p class="ct-dica">Toque ou clique na carteirinha para virar.</p>
             <div class="ct-acoes">
-              <button type="button" class="ct-btn" id="ct-imprimir">Imprimir frente e verso</button>
+              <button type="button" class="ct-btn" id="ct-compartilhar">Compartilhar cartão</button>
+              <button type="button" class="ct-btn ct-sec" id="ct-imprimir">Baixar frente e verso</button>
+              <button type="button" class="ct-btn ct-sec" onclick="reiniciarQuiz()">Fazer o quiz novamente</button>
             </div>
-            <!-- Botão para reiniciar oculto mas funcional -->
-            <button class="btn-assistir mt-48" onclick="reiniciarQuiz()" style="margin-top: 20px;">Fazer o Quiz Novamente</button>
           </section>
         </div>
 
       </section>
     </div>
 
-    <!-- PÁGINA 6: MATERIAIS -->
-    <div id="page-materiais" class="dashboard-page">
-      <section class="glass-card">
-        <div class="section-header"><h2>Materiais</h2></div>
-        <ul class="lista-materiais">
-          <li><a href="#" target="_blank">Cartilha de Ações Antirracistas <span>PDF</span></a></li>
-          <li><a href="#" target="_blank">Guia de Literatura Infantil <span>PDF</span></a></li>
-        </ul>
-      </section>
-    </div>
-
-    <!-- PÁGINA 7: REFERÊNCIAS -->
+    <!-- PÁGINA 6: REFERÊNCIAS -->
     <div id="page-referencias" class="dashboard-page">
       <section class="glass-card">
         <div class="section-header"><h2>Referências</h2></div>
@@ -472,18 +483,22 @@
   </main>
 
   <!-- MODAIS -->
-  <div id="modal-grafico" class="modal-overlay">
+  <div id="modal-grafico" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-content glass-card">
-      <button class="modal-close" id="fechar-modal">&times;</button>
-      <h3 id="titulo-grafico" style="color: #fff; margin-bottom: 20px;">Título</h3>
-      <div class="canvas-container" style="height: 350px;"><canvas id="canvas-modal"></canvas></div>
-      <p id="fonte-grafico" style="color: var(--primary); font-size: 0.85rem; text-align: right;"></p>
+      <button class="modal-close" id="fechar-modal" aria-label="Fechar">&times;</button>
+      <span class="badge badge-oficial" id="tipo-grafico">Dado oficial</span>
+      <h3 id="titulo-grafico" class="grafico-titulo">Título</h3>
+      <div class="canvas-container" style="height: 350px;">
+        <canvas id="canvas-modal"></canvas>
+        <p id="grafico-erro" class="grafico-erro" hidden>Não foi possível carregar a biblioteca de gráficos.</p>
+      </div>
+      <p id="fonte-grafico" class="grafico-fonte"></p>
     </div>
   </div>
 
   <div id="modal-livro" class="modal-overlay">
     <div class="modal-content-resenha glass-card">
-      <button class="modal-close" id="fechar-modal-livro">&times;</button>
+      <button class="modal-close" id="fechar-modal-livro" aria-label="Fechar">&times;</button>
       <div class="resenha-header">
         <div class="resenha-capa"><img id="modal-livro-capa" src="" alt="Capa"></div>
         <div class="resenha-info-principal">
@@ -504,7 +519,7 @@
           <p id="modal-livro-resenha-texto"></p>
         </div>
         <div class="resenha-acao-final">
-          <a id="modal-livro-amazon" href="#" target="_blank" class="btn-encontrar">
+          <a id="modal-livro-amazon" href="#" target="_blank" rel="noopener" class="btn-encontrar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
             Onde Encontrar
           </a>
@@ -515,7 +530,7 @@
 
   <div id="modal-filme" class="modal-overlay">
     <div class="modal-content-resenha glass-card">
-      <button class="modal-close" id="fechar-modal-filme">&times;</button>
+      <button class="modal-close" id="fechar-modal-filme" aria-label="Fechar">&times;</button>
       <div class="filme-modal-header">
         <div class="filme-modal-poster-wrap">
           <img id="modal-filme-poster" src="" alt="Pôster do Filme">
@@ -535,6 +550,24 @@
             <p id="modal-filme-temas" style="font-size: 0.9rem; color: #fff;"></p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE COMPARTILHAMENTO -->
+  <div id="modal-compartilhar" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content glass-card comp-content" style="max-width: 500px; text-align: center;">
+      <button class="modal-close" id="fechar-modal-compartilhar" aria-label="Fechar">&times;</button>
+      <h3 class="grafico-titulo">Compartilhar Cartão</h3>
+      <p class="comp-sub" style="margin-bottom: 24px;">Gerando uma imagem única com a frente e o verso para você postar!</p>
+      
+      <div id="preview-compartilhar" style="width: 100%; margin-bottom: 20px; display: none;">
+        <img id="img-compartilhar" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);" alt="Prévia do Cartão">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <button id="btn-baixar-cartao" class="ct-btn">Baixar Imagem</button>
+        <button class="ct-btn ct-sec" onclick="reiniciarQuiz()">Fazer o quiz novamente</button>
       </div>
     </div>
   </div>
