@@ -488,3 +488,99 @@ h1, h2, h3, .dado-numero, .passo-numero { font-family: var(--display); letter-sp
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+/* =========================================================
+   CORREÇÃO DOS AVATARES E BOTÕES DA CARTEIRINHA
+   ========================================================= */
+
+/* Container dos avatares */
+.ct-avatar-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Botões redondos dos avatares */
+.ct-avatar-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  color: var(--text-muted);
+}
+
+/* Impede que o desenho do avatar fique gigante */
+.ct-avatar-btn svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ct-avatar-btn:hover {
+  border-color: var(--primary);
+  transform: scale(1.05);
+}
+
+/* Destaque do avatar selecionado */
+.ct-avatar-btn.ativo {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+  transform: scale(1.1);
+}
+
+/* Botão de upload (borda tracejada para diferenciar) */
+.ct-avatar-upload {
+  border-style: dashed;
+}
+.ct-avatar-upload svg {
+  width: 20px;
+  height: 20px;
+}
+.ct-avatar-upload:hover {
+  background: rgba(200, 147, 43, 0.1);
+  border-color: var(--primary);
+}
+
+/* Botão de remover foto (o X vermelho) */
+.ct-avatar-remove {
+  border-color: transparent;
+  font-size: 1.4rem;
+  font-family: sans-serif;
+  color: #ef4444;
+}
+.ct-avatar-remove:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* =========================================================
+   CORREÇÃO DOS BOTÕES DA CARTEIRINHA NO CELULAR
+   ========================================================= */
+@media (max-width: 768px) {
+  .ct-acoes {
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+  }
+  .ct-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .ct-controles {
+    align-items: center;
+    text-align: center;
+  }
+  .ct-grupo {
+    align-items: center;
+    width: 100%;
+  }
+}
